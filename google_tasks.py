@@ -28,11 +28,14 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
-CONFIG_DIR = os.path.join(
-    os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")),
-    "rushell",
-    "google_tasks",
-)
+_XDG_CONFIG = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
+CONFIG_DIR = os.path.join(_XDG_CONFIG, "rushell", "tasks")
+_LEGACY_CONFIG_DIR = os.path.join(_XDG_CONFIG, "rushell", "google_tasks")
+if not os.path.exists(CONFIG_DIR) and os.path.isdir(_LEGACY_CONFIG_DIR):
+    try:
+        shutil.copytree(_LEGACY_CONFIG_DIR, CONFIG_DIR)
+    except Exception:
+        pass
 CREDENTIALS_FILE = os.path.join(CONFIG_DIR, "credentials.json")
 TOKEN_FILE = os.path.join(CONFIG_DIR, "token.json")
 CACHE_FILE = os.path.join(CONFIG_DIR, "cache.json")

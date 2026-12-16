@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ".."
+import qs.modules
 
 // Minimal Expanding Calendar Popup (synced with Google Calendar & Google Tasks)
 Item {

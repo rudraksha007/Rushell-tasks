@@ -1,0 +1,13 @@
+{
+  "id": "tasks",
+  "name": "Rushell Tasks",
+  "version": "0.1.0",
+  "api_version": 1,
+  "entrypoint": "GoogleTasksApp.qml",
+  "widget": "GoogleTasksWidget.qml",
+  "panel": "CalendarPanel.qml",
+  "service": "TasksService.qml",
+  "daemon": "google_tasks.py",
+  "settings_page": "TasksSettingsPage.qml",
+  "capabilities": ["desktop-widget", "panel", "overlay", "sync", "settings"]
+}

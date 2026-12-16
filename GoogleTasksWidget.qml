@@ -1,9 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Wayland
-import ".."
+import qs.modules
 
 // Minimal desktop To-Do widget rendered on the Bottom layer
 WlrLayershell {

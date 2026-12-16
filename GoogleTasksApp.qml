@@ -2,9 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Wayland
-import ".."
+import qs.modules
 
 // Floating Full Google Tasks App Overlay
 WlrLayershell {
@@ -343,30 +342,31 @@ WlrLayershell {
                     }
                 }
 
-                // Sign Out Button
+                // Open Tasks Settings in Rushell Settings
                 Rectangle {
-                    visible: TasksService.authenticated
                     implicitWidth: 30
                     implicitHeight: 30
                     radius: 9
-                    color: logoutMouse.containsMouse ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.2) : Theme.bgElevated
+                    color: tasksGearMouse.containsMouse ? Theme.bgHover : Theme.bgElevated
                     border.color: Theme.outlineVariant
                     border.width: 1
 
                     Text {
                         anchors.centerIn: parent
-                        text: "󰍃"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 15
-                        color: logoutMouse.containsMouse ? Theme.red : Theme.textSecondary
+                        text: "⚙"
+                        font.pixelSize: 14
+                        color: Theme.textSecondary
                     }
 
                     MouseArea {
-                        id: logoutMouse
+                        id: tasksGearMouse
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: TasksService.logout()
+                        onClicked: {
+                            appRoot.close();
+                            ComponentRegistry.openSettings("tasks");
+                        }
                     }
                 }
 
@@ -396,12 +396,12 @@ WlrLayershell {
                 }
             }
 
-            // 2A. Credentials Setup View
+            // 2A. Unconfigured / Unauthenticated Prompt (configured via Rushell Settings -> Tasks)
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 10
-                visible: !TasksService.configured
+                spacing: 12
+                visible: !TasksService.authenticated
 
                 Item { Layout.fillHeight: true }
 
@@ -409,115 +409,11 @@ WlrLayershell {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "Enter your Google Cloud Desktop OAuth Client ID (or place credentials.json in ~/.config/rushell/google_tasks/)."
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
-                    color: Theme.textSecondary
-                }
-
-                Rectangle {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 380
-                    Layout.preferredHeight: 36
-                    radius: 10
-                    color: Theme.bgElevated
-                    border.color: cidInput.activeFocus ? Theme.accent : Theme.outlineVariant
-                    border.width: 1
-
-                    TextInput {
-                        id: cidInput
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        verticalAlignment: TextInput.AlignVCenter
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                        color: Theme.textPrimary
-                        clip: true
-
-                        Text {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            text: "Google OAuth Client ID"
-                            font: cidInput.font
-                            color: Theme.textMuted
-                            visible: cidInput.text.length === 0
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 380
-                    Layout.preferredHeight: 36
-                    radius: 10
-                    color: Theme.bgElevated
-                    border.color: csecInput.activeFocus ? Theme.accent : Theme.outlineVariant
-                    border.width: 1
-
-                    TextInput {
-                        id: csecInput
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        verticalAlignment: TextInput.AlignVCenter
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                        color: Theme.textPrimary
-                        echoMode: TextInput.Password
-                        clip: true
-
-                        Text {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            text: "Client Secret (if required)"
-                            font: csecInput.font
-                            color: Theme.textMuted
-                            visible: csecInput.text.length === 0
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 200
-                    Layout.preferredHeight: 38
-                    radius: 10
-                    color: saveCredsMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Save Credentials"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                        font.bold: true
-                        color: Theme.bgBase
-                    }
-
-                    MouseArea {
-                        id: saveCredsMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: TasksService.saveCredentials(cidInput.text, csecInput.text)
-                    }
-                }
-
-                Item { Layout.fillHeight: true }
-            }
-
-            // 2B. Sign In View
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 14
-                visible: TasksService.configured && !TasksService.authenticated
-
-                Item { Layout.fillHeight: true }
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: TasksService.loggingIn
-                        ? "Complete sign-in in your browser..."
-                        : "Sign in with Google to sync your tasks and calendar."
+                    text: !TasksService.configured
+                        ? "Configure your Google Cloud Desktop OAuth credentials in Rushell Settings."
+                        : (TasksService.loggingIn
+                            ? "Complete sign-in in your browser..."
+                            : "Sign in with Google to sync your tasks and calendar.")
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
                     color: Theme.textSecondary
@@ -528,24 +424,30 @@ WlrLayershell {
                     Layout.preferredWidth: 220
                     Layout.preferredHeight: 40
                     radius: 11
-                    color: TasksService.loggingIn ? Theme.bgElevated : Theme.accent
-                    border.color: Theme.accent
-                    border.width: 1
+                    color: Theme.accent
 
                     Text {
                         anchors.centerIn: parent
-                        text: TasksService.loggingIn ? "Waiting for Browser..." : "Sign in with Google"
+                        text: !TasksService.configured
+                            ? "Open Tasks Settings"
+                            : (TasksService.loggingIn ? "Waiting for Browser..." : "Sign in with Google")
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                         font.bold: true
-                        color: TasksService.loggingIn ? Theme.textPrimary : Theme.bgBase
+                        color: Theme.bgBase
                     }
 
                     MouseArea {
                         anchors.fill: parent
-                        enabled: !TasksService.loggingIn
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: TasksService.login()
+                        onClicked: {
+                            if (!TasksService.configured) {
+                                appRoot.close();
+                                ComponentRegistry.openSettings("tasks");
+                            } else if (!TasksService.loggingIn) {
+                                TasksService.login();
+                            }
+                        }
                     }
                 }
 
